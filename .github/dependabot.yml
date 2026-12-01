@@ -18,21 +18,30 @@ updates:
           - "minor"
           - "patch"
 
-  # The OpenWrt rootfs images the integration job runs against. CI reads them
-  # from ci/images (scripts/ci-image.sh), as Dependabot only looks at
-  # Dockerfiles, not at docker run commands in scripts or workflows.
+  # Maintained OpenWrt rootfs images used by live integration tests
+  # (scripts/ci-image.sh reads ci/images/<series>/Dockerfile). Each series lives
+  # in its own directory and uses an explicit numeric upper bound on
+  # "openwrt/rootfs" (without the ghcr.io/ registry prefix) because
+  # dependabot-core's Docker::Version parser misreads digits in the "x86_64-"
+  # tag prefix as major version 86, making semver-major ignore rules ineffective.
+  # EOL series (21.02, 22.03, 23.05) stay pinned and are intentionally excluded.
   - package-ecosystem: "docker"
-    directory: "/ci/images"
+    directory: "/ci/images/openwrt-24-10"
     schedule:
       interval: "weekly"
-    cooldown:
-      default-days: 3
-    # Keep each Dockerfile.openwrt-<major> pinned to its own OpenWrt release
-    # series (21.02, 22.03, 23.05, 24.10, 25.12) while accepting point updates.
     ignore:
-      - dependency-name: "ghcr.io/openwrt/rootfs"
-        update-types:
-          - "version-update:semver-major"
+      - dependency-name: "openwrt/rootfs"
+        versions:
+          - ">= 24.11"
+
+  - package-ecosystem: "docker"
+    directory: "/ci/images/openwrt-25-12"
+    schedule:
+      interval: "weekly"
+    ignore:
+      - dependency-name: "openwrt/rootfs"
+        versions:
+          - ">= 25.13"
 
   # Monitor GitHub Actions workflows
   - package-ecosystem: "github-actions"
